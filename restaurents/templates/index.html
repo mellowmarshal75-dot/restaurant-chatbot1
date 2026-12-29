@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>AI Restaurant Chatbot</title>
+
+    <style>
+
+        body {
+
+            font-family: Arial, sans-serif;
+
+            background: #f1f3f6;
+
+            display: flex;
+
+            justify-content: center;
+
+            padding: 40px;
+
+        }
+
+        .container {
+
+            width: 450px;
+
+            background: white;
+
+            border-radius: 12px;
+
+            padding: 20px;
+
+            box-shadow: 0 4px 15px #ccc;
+
+        }
+
+        h2 {
+
+            text-align: center;
+
+            color: #333;
+
+        }
+
+        #chatbox {
+
+            height: 380px;
+
+            overflow-y: auto;
+
+            border: 1px solid #ddd;
+
+            padding: 12px;
+
+            margin-bottom: 15px;
+
+            white-space: pre-wrap;
+
+        }
+
+        .user {
+
+            background: #dbeafe;
+
+            padding: 10px;
+
+            margin: 8px;
+
+            border-radius: 8px;
+
+        }
+
+        .bot {
+
+            background: #e5e7eb;
+
+            padding: 10px;
+
+            margin: 8px;
+
+            border-radius: 8px;
+
+        }
+
+        .input-area {
+
+            display: flex;
+
+            gap: 8px;
+
+        }
+
+        input {
+
+            flex: 1;
+
+            padding: 12px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 6px;
+
+        }
+
+        button {
+
+            background: #2563eb;
+
+            color: white;
+
+            border: none;
+
+            padding: 12px;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🍽️ AI Restaurant Assistant</h2>
+
+    <div id="chatbox">
+
+        <div class="bot">
+
+            Hello! Welcome to our restaurant assistant.
+
+            Ask me about restaurants, menus and prices!
+
+        </div>
+
+    </div>
+
+    <div class="input-area">
+
+        <input id="message"
+
+               placeholder="Ask me something..."
+
+               onkeydown="if(event.key === 'Enter') sendMessage()">
+
+        <button onclick="sendMessage()">Send</button>
+
+    </div>
+
+</div>
+
+<script>
+
+async function sendMessage() {
+    const input = document.getElementById("message");
+    const chatbox = document.getElementById("chatbox");
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "user";
+    userMessage.textContent = "You: " + message;
+    chatbox.appendChild(userMessage);
+
+    input.value = "";
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({message: message})
+        });
+
+        const data = await response.json();
+
+        const botMessage = document.createElement("div");
+        botMessage.className = "bot";
+        botMessage.textContent = "Assistant: " + data.response;
+
+        chatbox.appendChild(botMessage);
+
+    } catch (error) {
+        const errorMessage = document.createElement("div");
+        errorMessage.className = "bot";
+        errorMessage.textContent = "Error: " + error.message;
+        chatbox.appendChild(errorMessage);
+    }
+
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+</script>
+
+</body>
+
+</html>
